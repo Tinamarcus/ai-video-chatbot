@@ -1,20 +1,29 @@
-import { streamText, UIMessage, convertToModelMessages } from 'ai';
-import { videoTools } from '@/lib/video-tools';
+import { streamText } from 'ai';
+import { openai } from '@ai-sdk/openai';
 
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
 export async function POST(req: Request) {
-    const { messages, model, webSearch, videoMode } = await req.json();
+    const { messages, model, webSearch } = await req.json();
+
+    // Use OpenAI directly, with fallback to gpt-4o
+    const modelToUse = webSearch ? 'gpt-4-turbo' : (model?.includes('openai') ? model.split('/')[1] : 'gpt-4o');
+
+    // Convert messages to the correct format - they come from AI SDK React useChat hook
+    const formattedMessages = (messages || []).map((msg: any) => ({
+        role: msg.role,
+        content: msg.content || msg.text || '',
+    }));
+
+    // System prompt for regular chat
+    const systemPrompt = 'You are a helpful assistant that can answer questions and help with tasks. You have access to a video generation tool. When users ask about creating videos, let them know you can help generate videos using FAL AI, but they need to use the Video button in the chat interface.';
 
     const result = streamText({
-        model: webSearch ? 'perplexity/sonar' : (model || 'openai/gpt-4o'),
-        messages: convertToModelMessages(messages),
-        system: videoMode
-            ? 'You are a video generation assistant. When users ask for videos, use the generateVideo tool with detailed, cinematic prompts. Always include specific visual details, camera movements, and scene descriptions.'
-            : 'You are a helpful assistant that can answer questions and help with tasks. When users ask for video generation, use the generateVideo tool with detailed prompts.',
-        tools: videoTools,
-        maxToolRoundtrips: 5,
+        model: openai(modelToUse),
+        messages: formattedMessages,
+        system: systemPrompt,
+        // Video generation is handled separately via /api/generate-video endpoint
     });
 
     return result.toUIMessageStreamResponse({

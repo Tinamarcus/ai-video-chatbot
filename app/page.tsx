@@ -45,6 +45,8 @@ import {
 } from '@/components/ai-elements/reasoning';
 import { Loader } from '@/components/ai-elements/loader';
 import { Tool } from '@/components/ai-elements/tool';
+import { VideoGenerationModal } from '@/components/video-generation-modal';
+import { VideoDisplay } from '@/components/video-display';
 
 const models = [
   {
@@ -61,7 +63,8 @@ const ChatBotDemo = () => {
   const [input, setInput] = useState('');
   const [model, setModel] = useState<string>(models[0].value);
   const [webSearch, setWebSearch] = useState(false);
-  const [videoMode, setVideoMode] = useState(false);
+  const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
+  const [generatedVideos, setGeneratedVideos] = useState<Array<{ url: string; prompt: string }>>([]);
   const { messages, sendMessage, status, regenerate } = useChat({
     api: '/api/chat',
   });
@@ -207,11 +210,10 @@ const ChatBotDemo = () => {
                 <span>Search</span>
               </PromptInputButton>
               <PromptInputButton
-                variant={videoMode ? 'default' : 'ghost'}
-                onClick={() => setVideoMode(!videoMode)}
+                onClick={() => setIsVideoModalOpen(true)}
               >
                 <VideoIcon size={16} />
-                <span>Video</span>
+                <span>Generate Video</span>
               </PromptInputButton>
               <PromptInputModelSelect
                 onValueChange={(value) => {
@@ -235,6 +237,26 @@ const ChatBotDemo = () => {
           </PromptInputToolbar>
         </PromptInput>
       </div>
+
+      {/* Video Generation Modal */}
+      <VideoGenerationModal
+        isOpen={isVideoModalOpen}
+        onClose={() => setIsVideoModalOpen(false)}
+        onVideoGenerated={(videoUrl, prompt) => {
+          setGeneratedVideos([...generatedVideos, { url: videoUrl, prompt }]);
+        }}
+      />
+
+      {/* Generated Videos Display */}
+      {generatedVideos.length > 0 && (
+        <div className="fixed bottom-4 right-4 space-y-4 max-w-md max-h-96 overflow-y-auto">
+          {generatedVideos.map((video, idx) => (
+            <div key={idx} className="bg-white rounded-lg shadow-xl border border-gray-200">
+              <VideoDisplay videoUrl={video.url} prompt={video.prompt} />
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 };
