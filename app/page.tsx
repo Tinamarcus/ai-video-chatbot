@@ -44,7 +44,6 @@ import {
   ReasoningTrigger,
 } from '@/components/ai-elements/reasoning';
 import { Loader } from '@/components/ai-elements/loader';
-import { Tool } from '@/components/ai-elements/tool';
 import { VideoGenerationModal } from '@/components/video-generation-modal';
 import { VideoDisplay } from '@/components/video-display';
 
@@ -65,9 +64,7 @@ const ChatBotDemo = () => {
   const [webSearch, setWebSearch] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
   const [generatedVideos, setGeneratedVideos] = useState<Array<{ url: string; prompt: string }>>([]);
-  const { messages, sendMessage, status, regenerate } = useChat({
-    api: '/api/chat',
-  });
+  const { messages, sendMessage, status, regenerate } = useChat();
 
   const handleSubmit = (message: PromptInputMessage) => {
     const hasText = Boolean(message.text);
@@ -86,7 +83,6 @@ const ChatBotDemo = () => {
         body: {
           model: model,
           webSearch: webSearch,
-          videoMode: videoMode,
         },
       },
     );
@@ -162,16 +158,6 @@ const ChatBotDemo = () => {
                           <ReasoningTrigger />
                           <ReasoningContent>{part.text}</ReasoningContent>
                         </Reasoning>
-                      );
-                    case 'tool-call':
-                      return (
-                        <Tool
-                          key={`${message.id}-${i}`}
-                          name={part.toolName}
-                          args={part.args}
-                          result={part.result}
-                          isStreaming={status === 'streaming' && i === message.parts.length - 1 && message.id === messages.at(-1)?.id}
-                        />
                       );
                     default:
                       return null;
