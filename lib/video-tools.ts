@@ -8,9 +8,11 @@
 // Video generation parameters interface
 export interface VideoGenerationParams {
     prompt: string;
-    aspect_ratio?: "16:9" | "9:16" | "1:1";
-    resolution?: "480p" | "720p" | "1080p";
-    duration?: "5" | "10";
+    aspect_ratio?: string; // "16:9" | "9:16" | "1:1" | "auto"
+    resolution?: string; // "480p" | "720p" | "1080p" | "auto"
+    duration?: number | string;
+    model?: "wan-2.5" | "sora-2";
+    image_url?: string;
     negative_prompt?: string;
     enable_prompt_expansion?: boolean;
     seed?: number;
@@ -21,6 +23,7 @@ export interface VideoGenerationParams {
 export interface VideoGenerationResponse {
     success: boolean;
     data?: {
+        model?: "wan-2.5" | "sora-2";
         video_url: string;
         video: any;
         seed: number;

@@ -44,7 +44,6 @@ import {
   ReasoningTrigger,
 } from '@/components/ai-elements/reasoning';
 import { Loader } from '@/components/ai-elements/loader';
-import { Tool } from '@/components/ai-elements/tool';
 import { VideoGenerationModal } from '@/components/video-generation-modal';
 import { VideoDisplay } from '@/components/video-display';
 
@@ -64,10 +63,8 @@ const ChatBotDemo = () => {
   const [model, setModel] = useState<string>(models[0].value);
   const [webSearch, setWebSearch] = useState(false);
   const [isVideoModalOpen, setIsVideoModalOpen] = useState(false);
-  const [generatedVideos, setGeneratedVideos] = useState<Array<{ url: string; prompt: string }>>([]);
-  const { messages, sendMessage, status, regenerate } = useChat({
-    api: '/api/chat',
-  });
+  const [generatedVideos, setGeneratedVideos] = useState<Array<{ url: string; prompt: string; model: "wan-2.5" | "sora-2" }>>([]);
+  const { messages, sendMessage, status, regenerate } = useChat();
 
   const handleSubmit = (message: PromptInputMessage) => {
     const hasText = Boolean(message.text);
@@ -86,7 +83,6 @@ const ChatBotDemo = () => {
         body: {
           model: model,
           webSearch: webSearch,
-          videoMode: videoMode,
         },
       },
     );
@@ -163,16 +159,6 @@ const ChatBotDemo = () => {
                           <ReasoningContent>{part.text}</ReasoningContent>
                         </Reasoning>
                       );
-                    case 'tool-call':
-                      return (
-                        <Tool
-                          key={`${message.id}-${i}`}
-                          name={part.toolName}
-                          args={part.args}
-                          result={part.result}
-                          isStreaming={status === 'streaming' && i === message.parts.length - 1 && message.id === messages.at(-1)?.id}
-                        />
-                      );
                     default:
                       return null;
                   }
@@ -242,8 +228,8 @@ const ChatBotDemo = () => {
       <VideoGenerationModal
         isOpen={isVideoModalOpen}
         onClose={() => setIsVideoModalOpen(false)}
-        onVideoGenerated={(videoUrl, prompt) => {
-          setGeneratedVideos([...generatedVideos, { url: videoUrl, prompt }]);
+        onVideoGenerated={(videoUrl, prompt, model) => {
+          setGeneratedVideos([...generatedVideos, { url: videoUrl, prompt, model }]);
         }}
       />
 
@@ -252,7 +238,7 @@ const ChatBotDemo = () => {
         <div className="fixed bottom-4 right-4 space-y-4 max-w-md max-h-96 overflow-y-auto">
           {generatedVideos.map((video, idx) => (
             <div key={idx} className="bg-white rounded-lg shadow-xl border border-gray-200">
-              <VideoDisplay videoUrl={video.url} prompt={video.prompt} />
+              <VideoDisplay videoUrl={video.url} prompt={video.prompt} model={video.model} />
             </div>
           ))}
         </div>
